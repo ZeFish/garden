@@ -90,7 +90,7 @@ export async function runPull(args) {
   const folder = createNodeFolder(target ? dirname(target) : resolve(options.out || process.cwd()));
   const engine = createEngine({ folder, garden: createGardenClient({ apiUrl, apiKey }) });
   const result = await engine.pullNote(slug, { to: target ? basename(target) : undefined, force: options.force });
-  if (result.downloaded) console.log(`Downloaded ${result.downloaded} attachment(s) to attachments/`);
+  if (result.downloaded) console.log(`Downloaded ${result.downloaded} attachment(s)`);
   console.log(`Pulled: ${slug} -> ${join(folder.root, result.path)}`);
 }
 

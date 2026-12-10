@@ -76,6 +76,26 @@ export function createNodeFolder(rootDir) {
       const found = nameIndex().get(basename(target).toLowerCase());
       return found ? slash(relative(root, found)) : null;
     },
+    /**
+     * Where this folder keeps its files, and how it names them: `.garden/config.json`,
+     * { "attachments": { "dir": "Media/files", "stamp": "YYMMDD_HHmm" } }, written by
+     * the tool that manages the folder (an editor plugin, or by hand). Nothing set:
+     * { dir: null, stamp: null }, and the engine falls back to a plain `attachments` folder.
+     */
+    async attachmentSettings() {
+      let conf = null;
+      try {
+        conf = JSON.parse(readFileSync(join(root, ".garden", "config.json"), "utf8"))?.attachments;
+      } catch {
+        /* no settings */
+      }
+      const dir =
+        typeof conf?.dir === "string" && conf.dir.trim() && !conf.dir.startsWith(".")
+          ? conf.dir.replace(/^\/+|\/+$/g, "")
+          : null;
+      const stamp = typeof conf?.stamp === "string" && conf.stamp.trim() ? conf.stamp : null;
+      return { dir, stamp };
+    },
     /** Keep the version a pull replaces. */
     async backup(path) {
       const to = join(root, ".garden", "backups", stamp, path);

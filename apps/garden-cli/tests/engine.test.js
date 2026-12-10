@@ -318,3 +318,22 @@ test("publish with no visibility is taken offline too", async () => {
   await engine.apply(p);
   assert.equal(garden.notes.size, 0);
 });
+
+test("a note's files come down where the editor keeps its files, named with its date stamp", async () => {
+  const { folder, garden, engine } = setup({});
+  folder.attachmentSettings = async () => ({ dir: "Workbench/attachments", stamp: "YYMMDD_HHmm" });
+  const src = createEngine({
+    folder: createMemoryFolder({ "pic.png": PNG, "n.md": { data: note("N", "![[pic.png]]\n"), mtimeMs: T0 } }),
+    garden,
+  });
+  await src.apply(await src.plan());
+  await engine.apply(await engine.plan());
+  const d = new Date(T0);
+  const two = (n) => String(n).padStart(2, "0");
+  const stamp = `${two(d.getFullYear() % 100)}${two(d.getMonth() + 1)}${two(d.getDate())}_${two(d.getHours())}${two(d.getMinutes())}`;
+  const name = `${stamp}_pic.png`;
+  assert.match(await folder.read("n.md"), new RegExp(`!\\[pic\\]\\(Workbench/attachments/${name}\\)`));
+  assert.deepEqual([...(await folder.readBinary(`Workbench/attachments/${name}`))], [...PNG]);
+  assert.equal(await folder.exists("attachments/pic.png"), false, "nothing lands in a second folder");
+  assert.deepEqual(kinds(await engine.plan()), ["current:n.md"], "the note is up to date, files named the way it points");
+});

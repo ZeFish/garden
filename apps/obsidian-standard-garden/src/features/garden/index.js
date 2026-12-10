@@ -562,7 +562,8 @@ class GardenFeature {
     this._engines ||= new Map();
     if (!this._engines.has(key)) {
       const { createEngine } = require("../../engine.js");
-      const { createObsidianFolder } = require("./obsidian-folder.js");
+      const { createObsidianFolder, mirrorSettings } = require("./obsidian-folder.js");
+      mirrorSettings(this.app).catch(() => {});
       this._engines.set(
         key,
         createEngine({

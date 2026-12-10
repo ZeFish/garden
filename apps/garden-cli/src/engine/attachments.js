@@ -16,6 +16,18 @@ import { sha256 } from "./hash.js";
 // SHA-256 of its bytes, so sending the same file twice is free and nothing has to
 // be remembered between runs.
 
+/** A moment written as the editor's format (YY, MM, DD, HH, mm), e.g. "261209_1539". */
+export function formatStamp(format, date) {
+  const two = (n) => String(n).padStart(2, "0");
+  return format
+    .replace(/YYYY/g, String(date.getFullYear()))
+    .replace(/YY/g, two(date.getFullYear() % 100))
+    .replace(/MM/g, two(date.getMonth() + 1))
+    .replace(/DD/g, two(date.getDate()))
+    .replace(/HH/g, two(date.getHours()))
+    .replace(/mm/g, two(date.getMinutes()));
+}
+
 const safeName = (s) => s.replace(/[\\/:*?"<>|#^[\]]/g, "").replace(/\s+/g, " ").trim();
 
 export function createAttachments({ folder, garden }) {
@@ -94,9 +106,10 @@ export function createAttachments({ folder, garden }) {
   /**
    * Bring a note's hosted files down into `dir`, and point the note at the
    * local copies. A file already there with the same content is reused; a
-   * different file with the same name gets the hash in its name.
+   * different file with the same name gets the hash in its name. `prefix`
+   * (the editor's date stamp, e.g. "261209_1539_") starts each new name.
    */
-  async function localize(content, notePath, dir) {
+  async function localize(content, notePath, dir, { prefix = "" } = {}) {
     const bySha = new Map(); // one file per content, however many references
     const failed = []; // files that could not come down: their link stays as the garden has it
     let downloaded = 0;
@@ -105,7 +118,7 @@ export function createAttachments({ folder, garden }) {
       const sha = hostedHash(target);
       if (bySha.has(sha)) return bySha.get(sha);
       const ext = target.match(/\.([A-Za-z0-9]+)(?:[?#].*)?$/)[1].toLowerCase();
-      let name = label && safeName(label) ? `${safeName(label)}.${ext}` : `${sha.slice(0, 8)}.${ext}`;
+      let name = `${prefix}${label && safeName(label) ? `${safeName(label)}.${ext}` : `${sha.slice(0, 8)}.${ext}`}`;
       let path = joinPath(dir, name);
       if ((await folder.exists(path)) && (await sha256(await folder.readBinary(path))) !== sha) {
         name = `${name.replace(/\.[^.]+$/, "")}-${sha.slice(0, 8)}.${ext}`;

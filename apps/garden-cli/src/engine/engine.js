@@ -16,7 +16,7 @@ import {
   updateFrontmatter,
   withPolicy,
 } from "../core/index.js";
-import { createAttachments } from "./attachments.js";
+import { createAttachments, formatStamp } from "./attachments.js";
 
 // The sync engine. It decides with the core and acts through two ports, so the
 // terminal and an editor run the very same code:
@@ -250,8 +250,13 @@ export function createEngine({ folder, garden, policy = "merge" }) {
     // The garden never gives the password back: the file keeps its own word.
     const previous = (await folder.exists(path)) ? await folder.read(path) : "";
     const withIds = restorePassword(previous, updateFrontmatter(note.content || "", fields));
-    // Hosted files come down next to the notes, so the folder works offline.
-    const { content, downloaded, failed } = await files.localize(withIds, path, "attachments");
+    // Hosted files come down where the editor keeps its files (its
+    // attachment folder, with its date prefix), so the folder works offline and stays tidy.
+    // The prefix is the note's own date, so pulling it again names the files the same.
+    const settings = folder.attachmentSettings ? await folder.attachmentSettings() : {};
+    const moment = note.updated_at ? new Date(note.updated_at) : new Date();
+    const prefix = settings.stamp ? `${formatStamp(settings.stamp, Number.isNaN(+moment) ? new Date() : moment)}_` : "";
+    const { content, downloaded, failed } = await files.localize(withIds, path, settings.dir || "attachments", { prefix });
     const mtime = note.updated_at ? new Date(note.updated_at).getTime() : NaN;
     await folder.write(path, content, Number.isFinite(mtime) ? { mtimeMs: mtime } : {});
     return { path, slug, downloaded, failed };
